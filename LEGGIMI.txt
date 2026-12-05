@@ -1,0 +1,18 @@
+swag.On — versione da installare (gratis)
+
+Cosa c'è in questa cartella:
+  index.html, platform.js, config.js, sw.js, manifest.webmanifest, icons/, vendor/, bg/
+      → il sito dell'app: va caricato su GitHub (passo 4 della guida).
+      → config.js è l'unico file da modificare (passo 3).
+  supabase/1-database.sql          → da incollare in Supabase, SQL Editor (passo 2)
+  supabase/functions/ai/index.ts   → funzione "ai" (passo 6)
+  supabase/functions/news/index.ts → funzione "news" (passo 7)
+  supabase/2-news-ogni-mattina.sql → aggiornamento automatico delle news (passo 8)
+
+Segui la guida passo passo che trovi insieme a questo file.
+
+Note:
+- La rimozione dello sfondo usa la libreria @imgly/background-removal (licenza AGPL):
+  va bene per un uso privato tra amici, con il codice pubblico su GitHub.
+- Le foto si aprono solo conoscendo il loro indirizzo lungo e casuale; non sono elencabili.
+- Meteo: dati di Open-Meteo.com (CC BY 4.0).
