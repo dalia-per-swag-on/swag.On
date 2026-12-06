@@ -4,7 +4,7 @@
 (() => {
   "use strict";
   const C = window.SWAG_CONFIG || {};
-  const URL0 = String(C.SUPABASE_URL || "").trim().replace(/\/+$/, "");
+  const URL0 = (String(C.SUPABASE_URL || "").trim().match(/^https:\/\/[\w.-]+/) || [""])[0];
   const KEY = String(C.SUPABASE_KEY || "").trim();
   const configured = /^https:\/\/[\w.-]+$/.test(URL0) && KEY.length > 20 && !/INCOLLA/i.test(KEY + URL0);
   const sb = configured && window.supabase
@@ -262,7 +262,7 @@
       const images = [];
       for (const b of (opt.images || []).slice(0, 8)) {
         if (typeof b === "string") { if (/^data:image\//.test(b)) images.push(b); continue }
-        try { images.push(await shrinkToData(b, 1024)) } catch (_) {}
+        try { images.push(await shrinkToData(window.swagMemCopy ? await window.swagMemCopy(b) : b, 1024)) } catch (_) {}
       }
       const { data, error } = await sb.functions.invoke("ai", { body: { prompt: String(prompt), images, tier: opt.modelTier === "complex" ? "complex" : "default" } });
       if (error) {
@@ -295,6 +295,11 @@
       if (error) { let st = 0; try { st = error.context.status } catch (_) {} const e = new Error(error.message); e.code = st === 429 ? "rate_limited" : "unavailable"; throw e }
       if (dbObj) await dbObj.reloadNews();
       return data;
+    },
+    async readLink(url) {
+      const { data, error } = await sb.functions.invoke("ai", { body: { action: "link", url } });
+      if (error || !data || !data.result) throw new Error("link");
+      return data.result;
     },
     changePassword: passwordForm,
     async logout() { await sb.auth.signOut(); location.reload() },

@@ -311,6 +311,29 @@ dl.info dd{margin:0}
 .wsrc{font-family:var(--ui);font-size:8.5px;font-weight:var(--uw,600);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
 .addw{border:1px solid var(--ink);background:none;color:var(--ink);font:var(--uw,600) 9px var(--ui);letter-spacing:.08em;text-transform:uppercase;height:24px;padding:0 7px;margin-left:6px;white-space:nowrap}
 .addw[disabled]{opacity:.45}
+/* --- trova / negozi / consigliati --- */
+.find textarea{width:100%;min-height:64px;border:1.5px solid var(--ink);background:var(--card);padding:10px 12px;font:inherit;font-size:16px;resize:vertical;color:inherit;border-radius:0}
+.frow{display:grid;grid-template-columns:auto 1fr auto;gap:6px;margin-top:8px}
+.frow input{height:46px;border:1.5px solid var(--ink);background:var(--card);padding:0 10px;font-size:16px;min-width:0}
+.frow .btn{padding:0 12px;font-size:10.5px}
+.fph{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--mute)}
+.fph img{width:54px;height:54px;object-fit:cover;border:1.5px solid var(--line)}
+.fcard{border:1.5px solid var(--ink);background:var(--card);padding:12px;margin-top:12px;display:grid;gap:8px}
+.fcard .fh{display:flex;gap:12px;align-items:flex-start}
+.fcard .fh img{width:84px;height:84px;object-fit:cover;flex:none;border:1px solid var(--line)}
+.fcard b{font-size:16px}
+.fcard .pr{font-family:var(--ui);font-size:11px;font-weight:var(--uw,600);letter-spacing:.08em;text-transform:uppercase}
+.fcard p{margin:0;font-size:14px;line-height:1.45}
+.shops{display:flex;flex-wrap:wrap;gap:6px}
+.shop{display:inline-flex;align-items:center;height:28px;padding:0 9px;border:1px solid var(--ink);color:var(--ink);text-decoration:none;font:var(--uw,600) 9.5px var(--ui);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.shop.g{border-style:dashed}
+.wth{width:38px;height:38px;flex:none;object-fit:cover;border:1px solid var(--line)}
+.wbtn{border:1px solid var(--line);background:none;color:var(--ink);height:26px;padding:0 7px;font:var(--uw,600) 9px var(--ui);letter-spacing:.08em;text-transform:uppercase;flex:none}
+.chk li.wdet{display:grid;gap:10px;border-top:0;margin-top:-1.5px;padding:10px}
+.wdet p{margin:0;font-size:14px;line-height:1.45}
+.wdet .frow{grid-template-columns:1fr auto;margin-top:0}
+.wdet .frow .btn{height:40px}.wdet .frow input{height:40px}
+.recs{display:grid;gap:10px;margin-top:12px}
 /* --- routine --- */
 .rcols{display:grid;gap:14px}
 .rcols h4{margin:0 0 6px;font-family:var(--ui);font-size:11px;font-weight:var(--uw,600);letter-spacing:.14em;text-transform:uppercase;display:flex;justify-content:space-between}
@@ -432,9 +455,17 @@ dl.info dd{margin:0}
       <p class="note" id="moodMsg"></p>
       <div id="moodOut"></div>
     </div>
+    <div class="sec find" id="findSec"><h2 id="findH">Trova un capo</h2><p id="findP"></p>
+      <textarea id="fdTxt" rows="2" aria-label="Cosa cerchi"></textarea>
+      <div class="frow"><label class="btn" style="display:grid;place-items:center">Foto<input type="file" id="fdPh" accept="image/*" hidden></label><input id="fdMax" inputmode="decimal" placeholder="Prezzo max €" aria-label="Prezzo massimo"><button class="btn p" id="fdGo">Cerca</button></div>
+      <div class="fph" id="fdPhV" hidden></div>
+      <p class="note" id="fdMsg"></p><div id="fdOut"></div></div>
     <div class="sec" id="wishSec"><h2>Wishlist</h2><p id="wishP"></p>
       <div class="wadd"><input id="wName" placeholder="Cosa vuoi comprare?" aria-label="Nome"><input id="wPrice" placeholder="Prezzo" aria-label="Prezzo"><button class="btn p" id="wAddB" aria-label="Aggiungi alla wishlist">+</button></div>
       <ul class="chk" id="wl"></ul><div class="wtot" id="wtot"></div></div>
+    <div class="sec" id="recSec"><h2>Consigliati per te</h2><p id="recP"></p>
+      <button class="btn p w" id="recGo">Suggeriscimi cosa comprare</button>
+      <p class="note" id="recMsg"></p><div class="recs" id="recOut"></div></div>
   </section>
   <section id="v-news" hidden>
     <div class="sec" style="margin-top:0"><div class="nhead"><p id="nInfo">Caricamento…</p><button class="btn nref" id="nRef"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>Aggiorna</button></div>
@@ -619,10 +650,27 @@ function imgSrc(it){
 }
 function img(it){const s=imgSrc(it);return s?`<img src="${esc(s)}" alt=""${it.cut?' class="cut"':""} loading="lazy">`:""}
 function thumb(it){return img(it)||`<span class="sw" style="background:${colOf(it.color)[1]}"></span>`}
-function shrink(file,max,q,type){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
-  im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
-    c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error("img")),type||"image/jpeg",q)};
-  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("img"))};im.src=u})}
+/* le foto del telefono non ancora scaricate (Google Foto, Drive…) arrivano "vuote" per un attimo:
+   le copio in memoria, riprovando qualche volta, prima di aprirle */
+async function memCopy(file){
+  if(!(file instanceof File))return file;
+  let last;
+  for(let i=0;i<6;i++){
+    try{const buf=await file.arrayBuffer();if(buf.byteLength>0)return new Blob([buf],{type:file.type||"image/jpeg"})}catch(e){last=e}
+    await new Promise(r=>setTimeout(r,700*(i+1)));
+  }
+  throw last||new Error("vuoto");
+}
+function drawShrink(src,w,h,max,q,type){return new Promise((res,rej)=>{const s=Math.min(1,max/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*s);c.height=Math.round(h*s);
+  c.getContext("2d").drawImage(src,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error("img")),type||"image/jpeg",q)})}
+async function shrink(file,max,q,type){
+  const blob=await memCopy(file);
+  if(window.createImageBitmap){try{const bm=await createImageBitmap(blob,{imageOrientation:"from-image"});try{return await drawShrink(bm,bm.width,bm.height,max,q,type)}finally{bm.close&&bm.close()}}catch(_){}}
+  return new Promise((res,rej)=>{const u=URL.createObjectURL(blob),im=new Image();
+    im.onload=()=>{URL.revokeObjectURL(u);drawShrink(im,im.naturalWidth,im.naturalHeight,max,q,type).then(res,rej)};
+    im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("img"))};im.src=u});
+}
+window.swagMemCopy=memCopy;
 const toData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
 const tick=()=>new Promise(r=>setTimeout(r,60));
 
@@ -868,7 +916,7 @@ async function runCut(src){
 $("fPhoto").addEventListener("change",async e=>{
   const f=e.target.files[0];if(!f)return;
   try{ph={orig:await shrink(f,1200,.86),cut:null};preview(ph.orig,false);$("aiFill").hidden=!sampleImg;$("cutWrap").hidden=false;if(cur)cur.cut=false}
-  catch(_){ph=null;$("phNote").textContent="Formato non leggibile: prova con una foto JPG o PNG.";return}
+  catch(_){ph=null;$("phNote").textContent="Non riesco ad aprire questa foto. Se è solo nel cloud (Google Foto), aprila e scegli ⋮ → Scarica, poi riprova.";return}
   if($("fCut").checked)runCut(ph.orig);
 });
 $("fCut").addEventListener("change",async()=>{
@@ -1350,25 +1398,186 @@ Capi e prodotti: ${JSON.stringify(pool)}`,{modelTier:"default"});
   save(tr);toolOpen="trip:"+tr.id;renderTool(true);
 }
 
-/* ---------- 8 · wishlist ---------- */
+/* ---------- 8 · wishlist, trova, consigliati ---------- */
 const priceNum=s=>{const m=String(s||"").replace(/\./g,"").replace(",",".").match(/\d+(\.\d+)?/g);if(!m)return 0;const n=m.slice(0,2).map(Number);return n.reduce((a,b)=>a+b,0)/n.length};
-function addWish(name,price,src){
+const SB_PHOTO=/^https:\/\/[\w.-]+\/storage\/v1\/object\/public\/foto\/[\w\-.\/]+$/;
+const enc=encodeURIComponent;
+const site=(d,q)=>"https://www.google.com/search?q="+enc("site:"+d+" "+q);
+const SHOPS={
+  abb:[
+    ["Vinted",(q,m)=>"https://www.vinted.it/catalog?search_text="+enc(q)+(m?"&price_to="+m:"")],
+    ["Shein",q=>"https://it.shein.com/pdsearch/"+enc(q).replace(/%20/g,"%20")+"/"],
+    ["Amazon",q=>"https://www.amazon.it/s?k="+enc(q)],
+    ["Zalando",q=>"https://www.zalando.it/catalogo/?q="+enc(q)],
+    ["Zara",q=>"https://www.zara.com/it/it/search?searchTerm="+enc(q)],
+    ["Bershka",q=>site("bershka.com/it",q)],
+    ["Stradivarius",q=>site("stradivarius.com/it",q)],
+    ["Pull&Bear",q=>site("pullandbear.com/it",q)],
+    ["Mango",q=>site("mango.com/it",q)],
+    ["H&M",q=>"https://www2.hm.com/it_it/search-results.html?q="+enc(q)],
+    ["Asos",q=>"https://www.asos.com/it/search/?q="+enc(q)],
+    ["eBay",q=>"https://www.ebay.it/sch/i.html?_nkw="+enc(q)],
+  ],
+  mk:[
+    ["Sephora",q=>site("sephora.it",q)],
+    ["Douglas",q=>"https://www.douglas.it/it/search?q="+enc(q)],
+    ["Kiko",q=>site("kikocosmetics.com",q)],
+    ["Notino",q=>"https://www.notino.it/search.asp?exps="+enc(q)],
+    ["Pinalli",q=>site("pinalli.it",q)],
+    ["Amazon",q=>"https://www.amazon.it/s?k="+enc(q)],
+    ["Lookfantastic",q=>"https://www.lookfantastic.it/elysium.search?search="+enc(q)],
+    ["Shein",q=>"https://it.shein.com/pdsearch/"+enc(q)+"/"],
+    ["Vinted",(q,m)=>"https://www.vinted.it/catalog?search_text="+enc(q)+(m?"&price_to="+m:"")],
+  ]
+};
+function shopLinks(q,md,max){
+  q=String(q||"").trim().slice(0,120);if(!q)return"";
+  const m=Math.round(priceNum(max))||0;
+  return `<div class="shops">${SHOPS[md==="mk"?"mk":"abb"].map(([n,f])=>`<a class="shop" target="_blank" rel="noopener" href="${esc(f(q,m))}">${esc(n)}</a>`).join("")}<a class="shop g" target="_blank" rel="noopener" href="${esc("https://www.google.com/search?tbm=shop&q="+enc(q))}">Confronta prezzi</a></div>`;
+}
+const aiErrTxt=e=>e&&e.code==="rate_limited"?"Troppe richieste: riprova tra un minuto.":"L'IA non ha risposto, riprova.";
+async function upPhoto(blob){
+  if(assets){const r=await assets.upload(blob);return{url:r.url}}
+  return{photoData:await toData(await shrink(blob,320,.72))};
+}
+function addWish(name,price,src,extra){
   name=String(name||"").trim().slice(0,90);if(!name)return false;
   if([...wishes.values()].some(w=>modeOf(w)===mode&&!w.done&&w.name.toLowerCase()===name.toLowerCase())){toast("È già nella wishlist");return false}
-  save({id:mkId("w"),kind:"wish",mode,name,price:String(price||"").slice(0,24),src:src||"manuale",done:false,added:Date.now()});toast("Aggiunto alla wishlist");return true;
+  const w={id:mkId("w"),kind:"wish",mode,name,price:String(price||"").slice(0,24),src:src||"manuale",done:false,added:Date.now()};
+  if(extra){for(const k of["desc","q","brand","link"])if(typeof extra[k]==="string"&&extra[k])w[k]=extra[k].slice(0,k==="desc"?400:k==="link"?600:120);
+    if(typeof extra.url==="string"&&SB_PHOTO.test(extra.url))w.url=extra.url;else if(typeof extra.photoData==="string")w.photoData=extra.photoData}
+  save(w);toast("Aggiunto alla wishlist");return true;
 }
+let wOpen=null;
 function renderWish(){
   const el=$("wl");if(!el)return;
+  const abb=mode==="abb";
+  $("findH").textContent=abb?"Trova un capo":"Trova un prodotto";
+  $("findP").textContent=abb?"Descrivi il capo che cerchi o carica una foto (anche uno screenshot da Instagram o da un negozio): ti preparo la ricerca nei negozi.":"Descrivi il prodotto che cerchi o carica una foto o uno screenshot: ti preparo la ricerca nei negozi di makeup.";
+  $("fdTxt").placeholder=abb?"Es. giacca di jeans corta oversize, lavaggio chiaro":"Es. fondotinta leggero luminoso per pelle mista, tono chiaro";
+  $("recP").textContent=abb?"Capi che potrebbero piacerti e che non hai, in base a quello che indossi di più.":"Prodotti che potrebbero piacerti e che non hai, in base a quello che usi di più.";
   const ws=[...wishes.values()].filter(w=>modeOf(w)===mode).sort((a,b)=>(a.done-b.done)||(b.added||0)-(a.added||0));
   const open=ws.filter(w=>!w.done),tot=open.reduce((s,w)=>s+priceNum(w.price),0);
-  $("wishP").textContent=mode==="abb"?"I capi che ti mancano: aggiungili da Ispira o scrivili tu.":"I prodotti da comprare: aggiungili da Ispira, dallo Skin check o scrivili tu.";
-  el.innerHTML=ws.length?ws.map(w=>`<li class="${w.done?"done":""}" data-w="${esc(w.id)}"><input type="checkbox" data-wa="done" ${w.done?"checked":""} aria-label="Comprato"><span class="cn">${esc(w.name)}<br><span class="wsrc">${esc({ispira:"da Ispira",skin:"da Skin check",manuale:"aggiunto da te"}[w.src]||"")}</span></span>${w.price?`<span class="q">${esc(w.price)}</span>`:""}<button class="xb" data-wa="rm" aria-label="Elimina">✕</button></li>`).join(""):'<li class="note">La wishlist è vuota.</li>';
+  $("wishP").textContent=abb?"I capi che ti mancano: aggiungili da Trova, da Ispira o scrivili tu.":"I prodotti da comprare: aggiungili da Trova, da Ispira, dallo Skin check o scrivili tu.";
+  const srcTxt={ispira:"da Ispira",skin:"da Skin check",manuale:"aggiunto da te",trova:"da Trova",consigli:"consigliato"};
+  el.innerHTML=ws.length?ws.map(w=>{
+    const ph=imgSrc(w),isO=wOpen===w.id;
+    const row=`<li class="${w.done?"done":""}" data-w="${esc(w.id)}"><input type="checkbox" data-wa="done" ${w.done?"checked":""} aria-label="Comprato">${ph?`<img class="wth" src="${esc(ph)}" alt="" loading="lazy">`:""}<span class="cn">${esc(w.name)}<br><span class="wsrc">${esc(srcTxt[w.src]||"")}</span></span>${w.price?`<span class="q">${esc(w.price)}</span>`:""}<button class="wbtn" data-wa="open" aria-expanded="${isO}">${isO?"Chiudi":"Cerca"}</button><button class="xb" data-wa="rm" aria-label="Elimina">✕</button></li>`;
+    if(!isO)return row;
+    const okLink=typeof w.link==="string"&&/^https:\/\//.test(w.link);
+    return row+`<li class="wdet" data-w="${esc(w.id)}">
+      ${w.desc?`<p>${esc(w.desc)}</p>`:""}
+      ${shopLinks(w.q||w.name,modeOf(w),w.price)}
+      ${okLink?`<a class="shop" style="justify-self:start" target="_blank" rel="noopener" href="${esc(w.link)}">Apri il tuo link</a>`:""}
+      <div class="frow"><input data-wf="link" inputmode="url" placeholder="Incolla il link del prodotto" value="${esc(w.link||"")}" aria-label="Link del prodotto"><button class="btn" data-wa="readlink">Leggi</button></div>
+      <div class="frow"><input data-wf="price" placeholder="Prezzo" value="${esc(w.price||"")}" aria-label="Prezzo"><label class="btn" style="display:grid;place-items:center">${ph?"Cambia foto":"Aggiungi foto"}<input type="file" accept="image/*" data-wa="photo" hidden></label></div>
+      <p class="note" data-wmsg></p></li>`;
+  }).join(""):'<li class="note">La wishlist è vuota.</li>';
   $("wtot").innerHTML=open.length?`<span>${open.length} da comprare</span><span>${tot?"Totale indicativo ~ "+esc(eur(Math.round(tot))):""}</span>`:"";
+  renderRecs();
 }
 $("wAddB").onclick=()=>{if(addWish($("wName").value,$("wPrice").value,"manuale")){$("wName").value="";$("wPrice").value=""}};
-$("wl").addEventListener("click",e=>{const b=e.target.closest("[data-wa]");if(!b)return;const w=wishes.get(b.closest("[data-w]").dataset.w);if(!w)return;
-  if(b.dataset.wa==="rm"){const old=clone(w);drop(w.id);toast("Tolto dalla wishlist","Annulla",()=>save(old))}else{const n=clone(w);n.done=b.checked;save(n);if(n.done)toast("Segnato come comprato")}});
+const wMsg=(li,t)=>{const m=li&&li.parentElement&&li.parentElement.querySelector(`.wdet[data-w="${li.dataset.w}"] [data-wmsg]`);if(m)m.textContent=t};
+$("wl").addEventListener("click",async e=>{const b=e.target.closest("[data-wa]");if(!b||b.dataset.wa==="photo")return;const li=b.closest("[data-w]");const w=wishes.get(li.dataset.w);if(!w)return;
+  const a=b.dataset.wa;
+  if(a==="rm"){const old=clone(w);drop(w.id);toast("Tolto dalla wishlist","Annulla",()=>save(old));return}
+  if(a==="open"){wOpen=wOpen===w.id?null:w.id;renderWish();return}
+  if(a==="done"){const n=clone(w);n.done=b.checked;save(n);if(n.done)toast("Segnato come comprato");return}
+  if(a==="readlink"){
+    const inp=li.querySelector('[data-wf="link"]'),url=(inp.value||"").trim();
+    if(!/^https:\/\/\S+$/.test(url)){wMsg(li,"Incolla un link che inizia con https://");return}
+    if(!window.SWAG||!window.SWAG.readLink){wMsg(li,"Funzione non disponibile.");return}
+    b.disabled=true;wMsg(li,"Leggo la pagina del negozio…");
+    try{
+      const r=await window.SWAG.readLink(url);const n=clone(w);n.link=url.slice(0,600);
+      if(r&&r.price&&!n.price)n.price=(r.price+" "+(r.currency==="EUR"||!r.currency?"€":r.currency)).trim().slice(0,24);
+      if(r&&r.image&&!imgSrc(n)){try{const bl=await (await fetch(r.image)).blob();Object.assign(n,await upPhoto(await shrink(bl,700,.84)))}catch(_){}}
+      if(r&&r.title&&!n.desc)n.desc=String(r.title).slice(0,200);
+      save(n);toast(r&&(r.price||r.image)?"Dati del prodotto aggiunti":"Link salvato");
+    }catch(err){const n=clone(w);n.link=url.slice(0,600);save(n);toast("Il negozio non si lascia leggere: link salvato. Aggiungi tu foto e prezzo.")}
+    b.disabled=false;return}
+});
+$("wl").addEventListener("change",async e=>{
+  const t=e.target,li=t.closest("[data-w]");if(!li)return;const w=wishes.get(li.dataset.w);if(!w)return;
+  if(t.dataset.wf==="price"){const n=clone(w);n.price=t.value.trim().slice(0,24);save(n);return}
+  if(t.dataset.wf==="link"){const v=t.value.trim();if(v&&!/^https:\/\//.test(v))return;const n=clone(w);n.link=v.slice(0,600);save(n);return}
+  if(t.dataset.wa==="photo"){const f=t.files[0];if(!f)return;wMsg(li,"Carico la foto…");
+    try{const sm=await shrink(f,900,.84);const n=clone(w);delete n.url;delete n.photoData;Object.assign(n,await upPhoto(await shrink(sm,700,.84)));
+      if(sample&&sampleImg&&!n.price){try{const v=await sample.json(`Questa è la foto o lo screenshot di un articolo in vendita. Se nell'immagine si legge il prezzo, riportalo. Rispondi SOLO con JSON: {"prezzo":"es. 29,99 € oppure vuoto se non si legge"}`,{images:[sm],modelTier:"default"});if(v&&typeof v.prezzo==="string"&&/\d/.test(v.prezzo))n.price=v.prezzo.slice(0,24)}catch(_){}}
+      save(n);toast("Foto aggiunta")}catch(_){wMsg(li,"Non riesco ad aprire questa foto: se è solo nel cloud, scaricala e riprova.")}}
+});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-addw]");if(!b)return;if(addWish(b.dataset.addw,b.dataset.price||"",b.dataset.src||"manuale")){b.disabled=true;b.textContent="✓ in wishlist"}});
+
+/* --- Trova: descrizione e/o foto → ricerca nei negozi --- */
+let fdPhoto=null,fdRes=null;
+$("fdPh").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;
+  try{fdPhoto=await shrink(f,1000,.84);$("fdPhV").innerHTML=`<img src="${URL.createObjectURL(fdPhoto)}" alt=""><span>Foto pronta</span><button class="wbtn" id="fdPhX">Togli</button>`;$("fdPhV").hidden=false;$("fdMsg").textContent=""}
+  catch(_){fdPhoto=null;$("fdMsg").textContent="Non riesco ad aprire questa foto: se è solo nel cloud, scaricala e riprova."}
+  e.target.value=""});
+$("fdPhV").addEventListener("click",e=>{if(e.target.id==="fdPhX"){fdPhoto=null;$("fdPhV").hidden=true;$("fdPhV").innerHTML=""}});
+function renderFind(){
+  const r=fdRes,out=$("fdOut");if(!r){out.innerHTML="";return}
+  out.innerHTML=`<div class="fcard"><div class="fh">${r.photoUrl?`<img src="${esc(r.photoUrl)}" alt="">`:""}<div><b>${esc(r.nome)}</b>${r.marca?`<br><span class="wsrc">${esc(r.marca)}</span>`:""}${r.prezzo?`<br><span class="pr">${r.visto?"Prezzo: ":"Circa "}${esc(r.prezzo)}</span>`:""}</div></div>
+    ${r.descrizione?`<p>${esc(r.descrizione)}</p>`:""}
+    ${shopLinks(r.query,mode,r.max)}
+    <button class="btn p w" id="fdAdd">+ Wishlist</button></div>`;
+}
+$("fdGo").onclick=async()=>{
+  const txt=$("fdTxt").value.trim(),max=$("fdMax").value.trim();
+  if(!txt&&!fdPhoto){$("fdMsg").textContent="Scrivi cosa cerchi o carica una foto.";return}
+  if(!sample){fdRes={nome:txt.slice(0,60),descrizione:"",query:txt,prezzo:"",max};renderFind();$("fdMsg").textContent="IA non disponibile: cerco con le tue parole.";return}
+  const abb=mode==="abb",b=$("fdGo");b.disabled=true;$("fdMsg").textContent=fdPhoto?"Guardo la foto e preparo la ricerca…":"Preparo la ricerca…";$("fdOut").innerHTML="";
+  try{
+    const v=await sample.json(`Sei una personal shopper italiana. L'utente cerca ${abb?"un capo d'abbigliamento, delle scarpe, un accessorio o un gioiello":"un prodotto di makeup, skincare o un profumo"}.
+Descrizione dell'utente: "${txt||"(nessuna, guarda la foto)"}".${max?` Budget massimo: ${max} €.`:""}${fdPhoto&&sampleImg?` C'è anche una foto: può essere il capo indossato o lo screenshot di un negozio online o di Instagram. Se nella foto si leggono nome, marca o prezzo, usali.`:""}
+Rispondi SOLO con un oggetto JSON con questi campi:
+{"nome":"nome breve in italiano, massimo 6 parole","marca":"solo se si capisce con certezza, altrimenti vuoto","descrizione":"1-2 frasi: modello, materiale, colore, dettagli che lo rendono riconoscibile","query":"3-7 parole chiave in italiano per trovarlo nei negozi online (tipo, colore, dettagli; la marca solo se nota)","prezzo":"il prezzo letto nella foto, altrimenti una fascia realistica tipo 25-40 €","prezzo_letto":true o false}`,fdPhoto&&sampleImg?{images:[fdPhoto],modelTier:"default"}:{modelTier:"default"});
+    const s2=(x,n)=>typeof x==="string"?x.trim().slice(0,n):"";
+    fdRes={nome:s2(v&&v.nome,60)||txt.slice(0,60)||"Articolo",marca:s2(v&&v.marca,40),descrizione:s2(v&&v.descrizione,300),query:s2(v&&v.query,120)||txt.slice(0,120),prezzo:s2(v&&v.prezzo,24),visto:!!(v&&v.prezzo_letto===true),max,photoUrl:fdPhoto?URL.createObjectURL(fdPhoto):"",photo:fdPhoto};
+    $("fdMsg").textContent="";renderFind();
+  }catch(e){$("fdMsg").textContent=aiErrTxt(e)}
+  b.disabled=false;
+};
+$("fdOut").addEventListener("click",async e=>{if(e.target.id!=="fdAdd"||!fdRes)return;const b=e.target;b.disabled=true;
+  let ph={};if(fdRes.photo){try{ph=await upPhoto(fdRes.photo)}catch(_){}}
+  if(addWish(fdRes.nome,fdRes.prezzo,"trova",{desc:fdRes.descrizione,q:fdRes.query,brand:fdRes.marca,...ph})){b.textContent="✓ In wishlist";$("fdTxt").value="";fdPhoto=null;$("fdPhV").hidden=true}else b.disabled=false});
+
+/* --- Consigliati per te --- */
+const recKey=()=>"swagon-recs-"+mode;
+function recLoad(){try{return JSON.parse(lsGet(recKey())||"null")}catch(_){return null}}
+function renderRecs(){
+  const r=recLoad(),out=$("recOut");if(!out)return;
+  if(!r||!Array.isArray(r.list)||!r.list.length){out.innerHTML="";$("recGo").textContent="Suggeriscimi cosa comprare";return}
+  $("recGo").textContent="Nuovi consigli";
+  const have=new Set([...wishes.values()].filter(w=>modeOf(w)===mode).map(w=>w.name.toLowerCase()));
+  out.innerHTML=r.list.map((x,i)=>`<div class="fcard"><div><b>${esc(x.nome)}</b>${x.categoria?`<br><span class="wsrc">${esc(x.categoria)}</span>`:""}${x.prezzo?`<br><span class="pr">Circa ${esc(x.prezzo)}</span>`:""}</div>
+    ${x.perche?`<p>${esc(x.perche)}</p>`:""}${shopLinks(x.query||x.nome,mode)}
+    <button class="btn w" data-rec="${i}" ${have.has(String(x.nome).toLowerCase())?"disabled":""}>${have.has(String(x.nome).toLowerCase())?"✓ In wishlist":"+ Wishlist"}</button></div>`).join("")+`<p class="note">Consigli del ${esc(new Date(r.at).toLocaleDateString("it-IT",{day:"numeric",month:"long"}))}.</p>`;
+}
+$("recOut").addEventListener("click",e=>{const b=e.target.closest("[data-rec]");if(!b)return;const r=recLoad();const x=r&&r.list[+b.dataset.rec];if(!x)return;
+  if(addWish(x.nome,x.prezzo,"consigli",{desc:x.perche,q:x.query})){b.disabled=true;b.textContent="✓ In wishlist"}});
+$("recGo").onclick=async()=>{
+  const abb=mode==="abb";
+  const mine=[...items.values()].filter(it=>modeOf(it)===mode);
+  if(mine.length<3){$("recMsg").textContent=abb?"Aggiungi almeno 3 capi all'armadio per avere consigli.":"Aggiungi almeno 3 prodotti alla pochette per avere consigli.";return}
+  if(!sample){$("recMsg").textContent="IA non disponibile.";return}
+  const list=mine.sort((a,b)=>(b.wears||0)-(a.wears||0)).slice(0,120).map(it=>[it.cat,it.color,it.name,it.brand].filter(Boolean).join(" · ")+(it.wears?` (usato ${it.wears} volte)`:"")+(it.fav?" ♥":"")).join("\n");
+  const wl=[...wishes.values()].filter(w=>modeOf(w)===mode&&!w.done).map(w=>w.name).slice(0,40).join(", ");
+  const b=$("recGo");b.disabled=true;$("recMsg").textContent="Studio il tuo stile…";
+  try{
+    const v=await sample.json(`Sei una personal shopper italiana. Ecco ${abb?"l'armadio":"la pochette di makeup e skincare"} dell'utente, dal più usato al meno usato:
+${list}
+${wl?`Già nella wishlist (non riproporli): ${wl}.`:""}
+Stagione attuale: ${["inverno","inverno","primavera","primavera","primavera","estate","estate","estate","autunno","autunno","autunno","inverno"][new Date().getMonth()]}.
+Capisci il suo stile e i suoi colori preferiti guardando soprattutto ciò che usa di più e i preferiti (♥). Proponi 6 ${abb?"capi o accessori":"prodotti"} che NON ha e che le piacerebbero: alcuni che completano ciò che ha (per creare più ${abb?"outfit":"look"}), alcuni che riempiono un vuoto, uno un po' più audace ma coerente col suo stile. Niente doppioni di ciò che ha già.
+Rispondi SOLO con un oggetto JSON: {"consigli":[{"nome":"nome breve in italiano, max 6 parole","categoria":"es. ${abb?"giacca":"labbra"}","perche":"1 frase personale che cita cosa ha già e come lo abbinerebbe","prezzo":"fascia realistica tipo 30-50 €","query":"3-6 parole chiave per cercarlo nei negozi online italiani"}]}`,{modelTier:"complex"});
+    const s2=(x,n)=>typeof x==="string"?x.trim().slice(0,n):"";
+    const arr=(v&&Array.isArray(v.consigli)?v.consigli:[]).filter(x=>x&&typeof x==="object").slice(0,8).map(x=>({nome:s2(x.nome,60),categoria:s2(x.categoria,30),perche:s2(x.perche,260),prezzo:s2(x.prezzo,24),query:s2(x.query,120)})).filter(x=>x.nome);
+    if(!arr.length)throw new Error("vuoto");
+    lsSet(recKey(),JSON.stringify({at:Date.now(),list:arr}));$("recMsg").textContent="";renderRecs();
+  }catch(e){$("recMsg").textContent=aiErrTxt(e)}
+  b.disabled=false;
+};
 
 /* ---------- 10 · routine skincare ---------- */
 function R(){return routine||{id:"routine-main",kind:"routine",mode:"mk",am:[],pm:[],done:{}}}
