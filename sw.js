@@ -1,5 +1,5 @@
 /* swag.On — service worker: rende l'app installabile e veloce da aprire. */
-const V = "swagon-v1";
+const V = "swagon-v2";
 const SHELL = ["./", "index.html", "config.js", "platform.js", "vendor/supabase.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", e => {
@@ -38,6 +38,7 @@ self.addEventListener("fetch", e => {
     e.respondWith(networkFirst(req));
     return;
   }
+  if (u.hostname === "staticimgly.com") { e.respondWith(cacheFirst(req, "swagon-bg")); return }   // modello per togliere lo sfondo
   if (u.hostname === "fonts.googleapis.com" || u.hostname === "fonts.gstatic.com") { e.respondWith(cacheFirst(req, "swagon-fonts")); return }
   if (/\/storage\/v1\/object\/public\/foto\//.test(u.pathname)) { e.respondWith(cacheFirst(req, "swagon-foto")); return }  // foto dei capi
   // tutto il resto (database, IA, meteo) va sempre in rete
